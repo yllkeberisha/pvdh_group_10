@@ -122,6 +122,46 @@ Për rrjedhën e plotë ekzekutoni **01 → 02 → 03 → 04** në këtë rend. 
 - PCA përdor vetëm listimet me të gjitha vlerat numerike (**47,317 nga 59,846**). Komponentët PCA mungojnë për 12,529 listimet e tjera, kryesisht për shkak të mungesës së komenteve ose të disa vlerave të netëve.
 - Kufijtë e zgjedhjes së vetive (|ρ| ≥ 0.8 për korrelacionin, mbi 98% për vlerën më të shpeshtë) dhe radha e kolonave brenda grupeve janë zgjedhje të zakonshme, jo rregulla absolute. Me kufij të tjerë, nënbashkësia do të ndryshonte pak.
 
+## Pjesa II · Detektimi i përjashtuesve dhe mënjanimi
+
+Notebook-et e Pjesës II janë në dosjen [`faza_2/`](faza_2/). Hyrja e përbashkët është `dataset/listings_clean_full.csv` (**59,846 listime**), e bashkuar sipas `id` me `distance_to_center_km` nga `dataset/listings_features.csv`. Kolonat numerike të përbashkëta janë `price`, `accommodates`, `bedrooms`, `beds`, `bathrooms`, `minimum_nights` dhe `distance_to_center_km`.
+
+| Notebook-u | Çfarë përmban |
+|---|---|
+| [05 · Detektimi univariate](faza_2/05_detektimi_univariate.ipynb) | Statistikat përmbledhëse, Z-score, IQR globalisht dhe sipas llojit të dhomës, vizualizimet univariate, krahasimi i metodave dhe `flags_univariate.csv`. |
+| [06 · Detektimi multivariate](faza_2/06_detektimi_multivariate.ipynb) | Standardizimi, LOF, K-Means (distanca nga qendra), distanca Mahalanobis, krahasimi i metodave dhe `flags_multivariate.csv`. |
+
+### Detektimi univariate
+
+**Statistikat përmbledhëse.** Çmimi është fort i anuar djathtas: mesatarja është **237 £**, mediana **175 £**, asimetria **8.31** dhe kurtoza **120.75**. Mediana e çmimit sipas llojit të dhomës është **226.67 £** për `Entire home/apt`, **187.50 £** për `Hotel room`, **80 £** për `Private room` dhe **35.71 £** për `Shared room`. Vlerat maksimale `bedrooms` = 30, `bathrooms` = 30, `beds` = 50 dhe `minimum_nights` = 365 janë të dyshimta. Te kolonat kategorike, `Entire home/apt` përbën **67.6%** të listimeve, lagjja më e shpeshtë është Westminster (**13.3%**) dhe 64 nga 84 lloje prone kanë nën 0.1% të listimeve.
+
+**Z-score** (|z| > 3) dhe **IQR** (Q1 − 1.5·IQR, Q3 + 1.5·IQR) aplikohen për secilën kolonë veçmas:
+
+| Kolona | Z-score | IQR global | Të përbashkëta | IQR sipas `room_type` |
+|---|---:|---:|---:|---:|
+| `price` | 752 | 3,719 | 752 | 4,331 |
+| `accommodates` | 678 | 1,394 | 678 | 1,658 |
+| `bedrooms` | 1,083 | 3,272 | 1,083 | – |
+| `beds` | 814 | 814 | 814 | – |
+| `bathrooms` | 719 | 5,240 | 719 | – |
+| `minimum_nights` | 404 | 5,271 | 404 | 6,306 |
+| `distance_to_center_km` | – | 1,449 | – | – |
+
+- **Z-score kundrejt IQR:** çdo pikë që shënon Z-score e shënon edhe IQR. Kufiri i Z-score për çmimin është **1,085 £**, ndërsa i IQR **548 £**. Përjashtuesit e rrisin vetë devijimin standard: pa 752 pikat e shënuara, devijimi bie nga 283 £ në 165 £ dhe kufiri në 711 £, kështu që do të shënoheshin 1,299 listime të tjera (efekti i maskimit).
+- **IQR sipas llojit të dhomës:** kufiri i sipërm i çmimit është **598 £** për `Entire home/apt` dhe **188 £** për `Private room`. Kundrejt IQR global, kjo mënyrë shënon 667 shtëpi të plota më pak dhe 1,272 dhoma private më shumë, sepse krahason çdo listim me listime të të njëjtit lloj.
+- **Transformimi logaritmik:** pas `log1p`, asimetria e çmimit bie nga **8.31** në **0.31**. Shumë nga vlerat e larta janë pjesë e bishtit natyral të shpërndarjes, jo gabime.
+- **Kolonat diskrete:** IQR shënon shumë te `minimum_nights`, sepse kufiri është 6 netë. Vlerat më të shpeshta mbi të (7, 14, 28 dhe 30 netë) janë qira javore e mujore, jo gabime.
+- Gjithsej **16,891 listime (28%)** kanë të paktën një flag univariate. Flag-et nuk janë vendim për heqje: kombinohen me metodat multivariate dhe kontrollohen manualisht te mënjanimi.
+
+**Rezultati:** `dataset/flags_univariate.csv` (59,846 rreshta × 19 kolona), me `id`, `flag_z_<kolona>`, `flag_iqr_<kolona>`, `flag_iqr_<kolona>_by_room`, `flag_univariate_count` dhe `flag_univariate_any` (1 = i shënuar). Ky skedar ruhet në Git që të përdoret drejtpërdrejt te detektimi multivariate dhe mënjanimi.
+
+**Kufizime:**
+
+- Nuk ka etiketa të vërteta anomalie, prandaj nuk llogariten precision ose recall. Numrat tregojnë sa pika shënon secila metodë, jo sa prej tyre janë gabime të vërteta.
+- Te `price` dhe `minimum_nights` kufiri i poshtëm i të dy metodave del negativ, kështu që shënohen vetëm vlerat e larta. Përjashtim bën `bathrooms`, ku 540 listime me 0 banjo shënohen si vlera të ulëta.
+- `listings_clean_full.csv` i ka të hequra tashmë 59 çmimet mbi percentilin 99.9, prandaj përjashtuesit më ekstremë nuk janë në këtë analizë.
+- Metodat univariate nuk kapin kombinime të pazakonta, si një çmim normal për një listim shumë të vogël. Këto i kapin metodat multivariate te notebook-u 06.
+
 ## Kontribuesit
 
 - [Alketa Zekaj](https://github.com/AlketaZekaj)

@@ -12,3 +12,4 @@ dataset/listings_model_ready.csv
 .ipynb_checkpoints/
 outputs/
 dataset/listings_transformed.csv
+dataset/listings_outliers_handled.csv

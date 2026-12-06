@@ -84,6 +84,14 @@ Ekzekutoni qelizat e secilit notebook nga fillimi në fund:
 
 Për rrjedhën e plotë ekzekutoni **01 → 02 → 03 → 04** në këtë rend. Notebook-u 01 mund të hapet edhe më vete; notebook-et 03 dhe 04 lexojnë CSV-të e krijuara nga hapat para tyre. Mund t'i ekzekutoni veçmas ose të hapni `para_procesimi.ipynb` dhe t'i ekzekutoni të gjitha qelizat e tij nga fillimi në fund.
 
+**Pjesa II** (dosja `faza_2/`, pasi të jenë krijuar `listings_clean_full.csv` dhe `listings_features.csv`):
+
+5. **05 · Detektimi univariate:** krijon `dataset/flags_univariate.csv`.
+6. **06 · Detektimi multivariate:** krijon `dataset/flags_lof.csv` dhe `dataset/flags_multivariate.csv`.
+7. **07 · Mënjanimi dhe eksplorimi:** lexon të dy skedarët e flamujve dhe krijon `dataset/listings_outliers_handled.csv`.
+
+Ekzekutoni **05 → 06 → 07** në këtë rend.
+
 ## Rezultati kryesor
 
 - `listings.csv.gz`: **91,954 listime × 90 kolona**.
@@ -130,6 +138,7 @@ Notebook-et e Pjesës II janë në dosjen [`faza_2/`](faza_2/). Hyrja e përbash
 |---|---|
 | [05 · Detektimi univariate](faza_2/05_detektimi_univariate.ipynb) | Statistikat përmbledhëse, Z-score, IQR globalisht dhe sipas llojit të dhomës, vizualizimet univariate, krahasimi i metodave dhe `flags_univariate.csv`. |
 | [06 · Detektimi multivariate](faza_2/06_detektimi_multivariate.ipynb) | Standardizimi, LOF, K-Means (distanca nga qendra), distanca Mahalanobis, krahasimi i metodave dhe `flags_multivariate.csv`. |
+| [07 · Mënjanimi dhe eksplorimi](faza_2/07_menjanimi_dhe_eksplorimi.ipynb) | Bashkimi i flamujve (`flag_count`), kontrolli manual i rasteve, politika hiq/shëno/lër, efekti para dhe pas, eksplorimi multivariant (korrelacioni, kovarianca, pairplot, lloji i dhomës × kapaciteti × lagjja) dhe `listings_outliers_handled.csv`. |
 
 ### Detektimi univariate
 
@@ -161,6 +170,68 @@ Notebook-et e Pjesës II janë në dosjen [`faza_2/`](faza_2/). Hyrja e përbash
 - Te `price` dhe `minimum_nights` kufiri i poshtëm i të dy metodave del negativ, kështu që shënohen vetëm vlerat e larta. Përjashtim bën `bathrooms`, ku 540 listime me 0 banjo shënohen si vlera të ulëta.
 - `listings_clean_full.csv` i ka të hequra tashmë 59 çmimet mbi percentilin 99.9, prandaj përjashtuesit më ekstremë nuk janë në këtë analizë.
 - Metodat univariate nuk kapin kombinime të pazakonta, si një çmim normal për një listim shumë të vogël. Këto i kapin metodat multivariate te notebook-u 06.
+
+### Detektimi multivariate
+
+Notebook-u 06 përdor të njëjtat 7 kolona numerike. Mungesat plotësohen me medianën dhe kolonat standardizohen, që të kenë peshë të krahasueshme në distanca. Për secilën metodë provohen disa parametra dhe zgjidhet një, duke krahasuar rezultatet me indeksin Jaccard.
+
+| Metoda | Parametrat e zgjedhur | Listime të shënuara | Çfarë kap |
+|---|---|---:|---|
+| **LOF** (Local Outlier Factor) | `n_neighbors` = 20, `contamination` = 1% | 599 | Listime të izoluara **lokalisht** mes fqinjëve të ngjashëm, shpesh me çmim normal (mediana 173 £) |
+| **K-Means** (distanca nga qendra e grupit) | K = 4 (metoda e bërrylit), percentili 99 | 599 | Skajet e grupeve: shtëpi shumë të mëdha, çmime mbi 6,000 £, kombinime të pamundura si "dhomë private me 30 dhoma gjumi" |
+| **Mahalanobis** | pragu χ² 99% (D² > 18.5) | 2,840 | Kombinime që nuk shkojnë bashkë, sepse e merr parasysh korrelacionin mes kolonave |
+
+- **LOF:** rezultati varet nga `k` (Jaccard 0.49 mes k = 20 dhe k = 35). Me k = 20 metoda mbetet lokale. Me k = 50 fillon t'u ngjajë metodave globale.
+- **K-Means:** 4 grupet kanë kuptim të qartë: listime të vogla (2 persona, 121 £), apartamente të mesme (5 persona, 270 £), shtëpi të mëdha (8 persona, 458 £) dhe qira afatgjata (`minimum_nights` mediane 90). K = 4 dhe K = 5 pajtohen shumë (Jaccard 0.92).
+- **Mahalanobis kundrejt Euklidianes:** `accommodates`, `bedrooms` dhe `beds` kanë korrelacion 0.77–0.84 mes tyre. Mahalanobis shënon kombinime të pazakonta si "12 persona në 1 dhomë gjumi me 1 shtrat". Distanca Euklidiane shënon shtëpi të mëdha por koherente. Mahalanobis shënon 4.7% në vend të 1% që pritet teorikisht, sepse kolonat nuk kanë shpërndarje normale.
+- **Krahasimi:** mbivendosja është e vogël. Jaccard është 0.04 mes LOF dhe K-Means, dhe 0.21 mes K-Means dhe Mahalanobis. 94.4% e listimeve nuk i shënon asnjë metodë, ndërsa 47 i shënojnë të treja. Në pamjen me PCA (63.6% e variancës), K-Means dhe Mahalanobis shënojnë skajet e resë së pikave. LOF shënon pika brenda bërthamës së dendur, prandaj i plotëson dy metodat e tjera dhe nuk i zëvendëson.
+
+**Rezultati:** `dataset/flags_multivariate.csv` me `id`, `LOF_Score`, `flag_lof`, `KMeans_Dist`, `flag_kmeans`, `Mahalanobis_D2` dhe `flag_mahalanobis`.
+
+### Mënjanimi i zbulimeve jo të sakta
+
+Notebook-u 07 i bashkon flamujt e pesë metodave në kolonën `flag_count`: Z-score i çmimit, IQR i çmimit sipas `room_type`, LOF, K-Means dhe Mahalanobis.
+
+- **Shumica e flamujve janë të vetmuar:** 88.9% e listimeve nuk kanë asnjë flamur. Nga 6,625 listime të shënuara, 78% i shënon vetëm një metodë. Vetëm 317 listime (0.53%) kanë 4 ose 5 flamuj.
+- **Metodat nuk pajtohen shumë:** Jaccard maksimal është 0.29. Z-score është nënbashkësi e IQR, dhe K-Means nënbashkësi e Mahalanobis. LOF është metoda më e veçantë: 448 nga 599 listimet e saj nuk i shënon asnjë metodë tjetër.
+- **Kontrolli manual i 14 rasteve:** 7 janë gabime të dukshme, 4 listime luksoze reale dhe 3 alarme të rreme. Një `flag_count` i lartë nuk mjafton për të dalluar gabimin nga listimi luksoz. I dallon **çmimi për mysafir**: mediana është 1,436 £ te gabimet dhe 231 £ te luksozet. Gabimet kanë gjithashtu 0 vlerësime dhe shpesh minimum 28–90 netë.
+
+**Politika e trajtimit.** Pragu `T` është percentili 99.9 i çmimit për mysafir te listimet pa asnjë flamur (274.96 £).
+
+| Vendimi | Kur | Listime |
+|---|---|---:|
+| **hiq** | `flag_count` ≥ 2 **dhe** (çmimi për mysafir > `T` me `minimum_nights` ≥ 28, **ose** çmimi për mysafir > 2·`T` pa asnjë vlerësim) | 142 (0.24%) |
+| **shëno** (`is_outlier` = 1) | `flag_count` ≥ 2, pa shenja gabimi: listime ekstreme por reale | 1,314 (2.2%) |
+| **lër** | `flag_count` ≤ 1 | pjesa tjetër |
+| **kufizo** (`price_clipped`) | kolonë shtesë me çmimin e kufizuar në P99 (1,110.85 £); `price` nuk ndryshohet | të gjitha |
+
+Rregullat pajtohen me vendimet manuale në të 14 rastet. Pas heqjes, mediana e çmimit ndryshon pak (175 £ → 174 £). Mesatarja bie nga 237 £ në 232 £, devijimi standard nga 283 £ në 251 £ dhe asimetria nga 8.3 në 7.3. Kur përjashtohen edhe listimet e shënuara, asimetria bie në 1.9. Pra bishti i gjatë vjen kryesisht nga listime luksoze reale, të cilat i mbajmë dhe i shënojmë.
+
+**Rezultati:** `dataset/listings_outliers_handled.csv` (59,704 rreshta × 116 kolona). Kolonat e reja janë `distance_to_center_km`, `flag_count`, `is_outlier`, `price_clipped` dhe `price_per_guest`. Skedari ka rreth 180 MB, prandaj është në `.gitignore` dhe rikrijohet duke ekzekutuar notebook-un 07.
+
+### Eksplorimi multivariant
+
+Eksplorimi përdor të dhënat pa 142 gabimet dhe i përgjigjet pyetjes: **si ndryshon çmimi për natë sipas llojit të dhomës, lagjes dhe kapacitetit?**
+
+- **Korrelacioni dhe kovarianca:** `accommodates` lidhet më fort me çmimin (Pearson 0.49, Spearman 0.69). Distanca nga qendra lidhet negativisht (Spearman −0.39), ndërsa `minimum_nights` pothuajse nuk lidhet me çmimin. Spearman del më i lartë se Pearson, sepse lidhja është monotone por jo lineare. Kovarianca varet nga njësitë matëse: e njëjta lidhje jep −313.7 me distancën në km dhe −313,720 në metra.
+- **Pairplot** (mostër me 4,000 listime, `log1p(price)`): çmimi rritet me kapacitetin, dhomat dhe banjot, dhe bie me distancën. Ngjyrat tregojnë ndarjen sipas llojit të dhomës.
+- **Lloji i dhomës × kapaciteti:** për të njëjtin kapacitet, shtëpia e plotë kushton 1.7 deri 2 herë më shumë se dhoma private. Për 2 mysafirë, 162 £ kundrejt 84 £. Çmimi rritet me kapacitetin, por çmimi për mysafir bie nga 110 £ në 40 £.
+- **Lagjja × lloji i dhomës:** për shtëpi të plotë, mediana shkon nga 314 £ në Westminster deri te 142 £ në Sutton. Mes lagjeve, distanca mediane dhe çmimi median kanë korrelacion Spearman −0.70.
+
+**Përfundimet:**
+
+1. Lloji i dhomës është faktori më i qartë: mediana është 226 £ për shtëpi të plotë, 80 £ për dhomë private dhe 36 £ për dhomë të përbashkët.
+2. Kapaciteti e rrit çmimin, por jo proporcionalisht. Listimet e mëdha janë më të lira për person.
+3. Lagjja ndikon kryesisht përmes distancës nga qendra.
+4. Të tre faktorët veprojnë pothuajse të pavarur. Raporti shtëpi/dhomë private është rreth 2.3–2.9 në shumicën e lagjeve.
+5. Trajtimi i përjashtuesve i ruan këto përfundime, sepse hiqen vetëm gabimet e dukshme.
+
+**Kufizime të Pjesës II:**
+
+- Pa etiketa të vërteta anomalie, precision dhe recall nuk mund të llogariten. Rregullat e heqjes janë ndërtuar mbi 14 raste të zgjedhura me dorë.
+- Pragjet (1%, percentili 99, χ² 99%, `T`, 28 netë, `flag_count` ≥ 2) janë zgjedhje të arsyeshme, jo rregulla absolute.
+- K-Means supozon grupe sferike, ndërsa Mahalanobis supozon shpërndarje normale. Mesatarja dhe kovarianca ndikohen gjithashtu nga vetë përjashtuesit. Një variant robust do të ishte `MinCovDet`.
+- Çmimi është një fotografi e një çasti dhe nuk merr parasysh sezonin (`calendar.csv.gz`).
 
 ## Kontribuesit
 

@@ -2,13 +2,13 @@
 |:---:|:---|
 | <a href="https://commons.wikimedia.org/wiki/File:University_of_Prishtina_logo.svg"><img src="assets/university_of_prishtina_logo.svg" alt="Logoja e Universitetit të Prishtinës" width="110"></a> | **Universiteti i Prishtinës**<br>Fakulteti i Inxhinierisë Elektrike dhe Kompjuterike<br>Inxhinieri Kompjuterike dhe Softuerike — Programi Master<br>**Profesori:** Dr. Sc. Mërgim H. HOTI<br>**Asistenti:** Blend Berisha<br>**Lënda:** Përgatitja dhe vizualizimi i të dhënave |
 
-# London Airbnb Listings · Para-procesimi (Pjesa I)
+# London Airbnb Listings · Para-procesimi, përjashtuesit dhe vizualizimi (Pjesa I–III)
 
 Ky projekt paraqet përgatitjen e të dhënave të listimeve Airbnb në Londër për analizën e çmimeve.
 
 **Pyetja:** Si ndryshon çmimi për natë i listimeve Airbnb në Londër sipas llojit të dhomës, lagjes dhe kapacitetit?
 
-Të dhënat janë nga [Inside Airbnb](https://insideairbnb.com/get-the-data/), snapshot-i i Londrës i **17 shtatorit 2026**. Një rresht në `listings.csv.gz` përfaqëson një listim. Projekti mbulon inspektimin, pastrimin, integrimin, krijimin dhe zgjedhjen e vetive për analizën e çmimit.
+Të dhënat janë nga [Inside Airbnb](https://insideairbnb.com/get-the-data/), snapshot-i i Londrës i **17 shtatorit 2026**. Një rresht në `listings.csv.gz` përfaqëson një listim. Pjesa I mbulon inspektimin, pastrimin, integrimin, krijimin dhe zgjedhjen e vetive për analizën e çmimit. Pjesa II detekton dhe trajton përjashtuesit, ndërsa Pjesa III i vizualizon të dhënat në Python dhe në Tableau.
 
 ## Përmbajtja
 
@@ -91,6 +91,10 @@ Për rrjedhën e plotë ekzekutoni **01 → 02 → 03 → 04** në këtë rend. 
 7. **07 · Mënjanimi dhe eksplorimi:** lexon të dy skedarët e flamujve dhe krijon `dataset/listings_outliers_handled.csv`.
 
 Ekzekutoni **05 → 06 → 07** në këtë rend.
+
+**Pjesa III** (dosja `faza_3/`, pasi të jetë krijuar `listings_outliers_handled.csv`):
+
+8. **08 · Vizualizimi:** lexon `dataset/listings_outliers_handled.csv` dhe `dataset/calendar.csv.gz`; krijon figurat në `faza_3/figures/`, grafikët HTML në `faza_3/interaktive/` dhe tabelat për Tableau në `faza_3/tabelat/`. Nëse dy skedarët hyrës mungojnë, përdor tabelat e integruara në notebook.
 
 ## Rezultati kryesor
 
@@ -232,6 +236,19 @@ Eksplorimi përdor të dhënat pa 142 gabimet dhe i përgjigjet pyetjes: **si nd
 - Pragjet (1%, percentili 99, χ² 99%, `T`, 28 netë, `flag_count` ≥ 2) janë zgjedhje të arsyeshme, jo rregulla absolute.
 - K-Means supozon grupe sferike, ndërsa Mahalanobis supozon shpërndarje normale. Mesatarja dhe kovarianca ndikohen gjithashtu nga vetë përjashtuesit. Një variant robust do të ishte `MinCovDet`.
 - Çmimi është një fotografi e një çasti dhe nuk merr parasysh sezonin (`calendar.csv.gz`).
+
+## Pjesa III · Vizualizimi i të dhënave
+
+Materialet e Pjesës III janë në dosjen [`faza_3/`](faza_3/). Shpjegimi i plotë, udhëzimet për Tableau, përfundimet dhe kufizimet janë te [`faza_3/README.md`](faza_3/README.md).
+
+| Skedari | Çfarë përmban |
+|---|---|
+| [08 · Vizualizimi](faza_3/08_vizualizimi.ipynb) | 13 grafikë statikë sipas tipit të të dhënave (matplotlib, seaborn), 6 grafikë interaktivë (Plotly), vizualizimi shumëdimensional dhe eksporti për Tableau |
+| [`faza_3/London_Airbnb_PVDH.twbx`](faza_3/London_Airbnb_PVDH.twbx) | Projekti në [Tableau](https://www.tableau.com/): paneli kryesor dhe paneli shumëdimensional, me 4 parametra dhe të dhënat brenda skedarit |
+| [`faza_3/interaktive/`](faza_3/interaktive/) | Harta, kalendari me zgjedhje të lagjes, treemap, çmimi sipas kapacitetit, koordinatat paralele dhe PCA 3D |
+| `PVDH_Pjesa_III_Vizualizimi.pptx` dhe `.pdf` | Prezantimi (22 slajde). Dorëzohet në Google Classroom dhe nuk ruhet në repository |
+
+**Përfundimi kryesor:** për dy mysafirë, mediana për natë është 162 £ për banesë të plotë dhe 84,33 £ për dhomë private. Për të njëjtin lloj dhe kapacitet, banesa e plotë kushton 214 £ në Westminster dhe 80,50 £ në Sutton.
 
 ## Kontribuesit
 

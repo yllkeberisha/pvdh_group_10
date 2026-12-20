@@ -4,13 +4,15 @@
 
 # London Airbnb Listings · Para-procesimi, përjashtuesit dhe vizualizimi (Pjesa I–III)
 
-Ky projekt paraqet përgatitjen e të dhënave të listimeve Airbnb në Londër për analizën e çmimeve.
+**[Lexoni prezantimin (PDF)](faza_3/PVDH_Pjesa_III_Vizualizimi.pdf) · [Hapni versionin PowerPoint](faza_3/PVDH_Pjesa_III_Vizualizimi.pptx) · [Eksploroni grafikët dhe panelet](faza_3/README.md)**
 
 **Pyetja:** Si ndryshon çmimi për natë i listimeve Airbnb në Londër sipas llojit të dhomës, lagjes dhe kapacitetit?
 
+Nga 91 954 listime në Londër, 59 704 hynë në analizën përfundimtare. Për dy mysafirë, çmimi median për natë ishte **162 £ për banesë të plotë** dhe **84,33 £ për dhomë private**.
+
 Të dhënat janë nga [Inside Airbnb](https://insideairbnb.com/get-the-data/), snapshot-i i Londrës i **17 shtatorit 2026**. Një rresht në `listings.csv.gz` përfaqëson një listim. Pjesa I mbulon inspektimin, pastrimin, integrimin, krijimin dhe zgjedhjen e vetive për analizën e çmimit. Pjesa II detekton dhe trajton përjashtuesit, ndërsa Pjesa III i vizualizon të dhënat në Python dhe në Tableau.
 
-## Përmbajtja
+## Pjesa I · Përgatitja e të dhënave
 
 | Notebook-u | Çfarë përmban |
 |---|---|
@@ -21,7 +23,7 @@ Të dhënat janë nga [Inside Airbnb](https://insideairbnb.com/get-the-data/), s
 
 Për të gjithë rrjedhën në një skedar, përdorni [para_procesimi.ipynb](notebooks/para_procesimi.ipynb). Ai bashkon katër notebook-et në rendin 01 → 02 → 03 → 04 dhe përmban rezultatet e ruajtura prej tyre.
 
-Shpjegimet, tabelat, grafikët dhe përfundimet janë brenda notebook-eve. Grafikët nuk ruhen veçmas si imazhe.
+Për hapat pas pastrimit, shihni [Pjesën II](faza_2/) dhe [Pjesën III](faza_3/README.md).
 
 ## Si të filloni
 
@@ -92,9 +94,9 @@ Për rrjedhën e plotë ekzekutoni **01 → 02 → 03 → 04** në këtë rend. 
 
 Ekzekutoni **05 → 06 → 07** në këtë rend.
 
-**Pjesa III** (dosja `faza_3/`, pasi të jetë krijuar `listings_outliers_handled.csv`):
+**Pjesa III** mund të ekzekutohet edhe më vete.
 
-8. **08 · Vizualizimi:** lexon `dataset/listings_outliers_handled.csv` dhe `dataset/calendar.csv.gz`; krijon figurat në `faza_3/figures/`, grafikët HTML në `faza_3/interaktive/` dhe tabelat për Tableau në `faza_3/tabelat/`. Nëse dy skedarët hyrës mungojnë, përdor tabelat e integruara në notebook.
+8. [**08 · Vizualizimi**](faza_3/08_vizualizimi.ipynb) lexon `dataset/listings_outliers_handled.csv` dhe `dataset/calendar.csv.gz`. Nëse mungon njëri ose të dy skedarët, përdor tabelat e integruara në notebook. Krijon figurat në `faza_3/figures/`, grafikët HTML në `faza_3/interaktive/` dhe tabelat për Tableau në `faza_3/tabelat/`.
 
 ## Rezultati kryesor
 
@@ -246,9 +248,9 @@ Materialet e Pjesës III janë në dosjen [`faza_3/`](faza_3/). Shpjegimi i plot
 | [08 · Vizualizimi](faza_3/08_vizualizimi.ipynb) | 13 grafikë statikë sipas tipit të të dhënave (matplotlib, seaborn), 6 grafikë interaktivë (Plotly), vizualizimi shumëdimensional dhe eksporti për Tableau |
 | [`faza_3/London_Airbnb_PVDH.twbx`](faza_3/London_Airbnb_PVDH.twbx) | Projekti në [Tableau](https://www.tableau.com/): paneli kryesor dhe paneli shumëdimensional, me 4 parametra dhe të dhënat brenda skedarit |
 | [`faza_3/interaktive/`](faza_3/interaktive/) | Harta, kalendari me zgjedhje të lagjes, treemap, çmimi sipas kapacitetit, koordinatat paralele dhe PCA 3D |
-| `PVDH_Pjesa_III_Vizualizimi.pptx` dhe `.pdf` | Prezantimi (22 slajde). Dorëzohet në Google Classroom dhe nuk ruhet në repository |
+| [Prezantimi në PDF](faza_3/PVDH_Pjesa_III_Vizualizimi.pdf) · [PowerPoint](faza_3/PVDH_Pjesa_III_Vizualizimi.pptx) | 22 slajde me rezultatet kryesore, demonstrimet në Plotly dhe Tableau, shtojcat dhe burimet |
 
-**Përfundimi kryesor:** për dy mysafirë, mediana për natë është 162 £ për banesë të plotë dhe 84,33 £ për dhomë private. Për të njëjtin lloj dhe kapacitet, banesa e plotë kushton 214 £ në Westminster dhe 80,50 £ në Sutton.
+Për të parë si ndryshon çmimi sipas lagjes, hapni [grafikun e kapacitetit](faza_3/interaktive/04_kapaciteti.html) në shfletues pasi ta shkarkoni. Zgjidhni dy vende dhe krahasoni banesat e plota. Mediana për natë është **214 £ në Westminster** dhe **80,50 £ në Sutton**.
 
 ## Kontribuesit
 

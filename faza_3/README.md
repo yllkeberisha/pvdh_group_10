@@ -11,16 +11,29 @@ Të dhënat janë nga [Inside Airbnb](https://insideairbnb.com/get-the-data/), s
 | II | Përjashtohen 142 raste të dyshimta sipas rregullave të notebook-ut 07 | 59 704 |
 | III | Analizohen të gjitha listimet e mbetura, përfshirë 1 314 të shënuara si ekstreme | 59 704 |
 
-## Përmbajtja
+## Prezantimi
+
+[Lexoni PDF-në](PVDH_Pjesa_III_Vizualizimi.pdf) ose [shkarkoni prezantimin në PowerPoint](PVDH_Pjesa_III_Vizualizimi.pptx). Të dy versionet kanë 22 slajde dhe mund të hapen pa ekzekutuar notebook-un.
+
+| Slajdet | Përmbajtja |
+|---|---|
+| 1–3 | Pyetja e analizës, përzgjedhja e listimeve dhe zgjedhja e grafikëve |
+| 4–12 | Çmimet sipas llojit të dhomës, kapacitetit dhe vendndodhjes, si dhe disponueshmëria gjatë vitit |
+| 13–16 | Demonstrimi i [grafikut treemap në Plotly](interaktive/03_treemap.html) dhe i [dy paneleve në Tableau](London_Airbnb_PVDH.twbx) |
+| 17–18 | Krahasimi i grafikëve statikë me ata interaktivë dhe përgjigjja ndaj pyetjes kryesore |
+| 19–22 | Tri shtojca për medianën, koordinatat paralele dhe PCA-në, si dhe burimet |
+
+## Materialet e analizës
 
 | Skedari | Çfarë përmban |
 |---|---|
 | [08 · Vizualizimi](08_vizualizimi.ipynb) | Përgatitja e të dhënave dhe ndikimi i rasteve ekstreme, 13 grafikë statikë sipas tipit (matplotlib, seaborn), 6 grafikë interaktivë (Plotly), vizualizimi shumëdimensional, krahasimi statik/interaktiv dhe eksporti për Tableau |
 | [`London_Airbnb_PVDH.twbx`](London_Airbnb_PVDH.twbx) | Projekti në Tableau: 2 panele dhe 9 fleta. Të dhënat janë brenda skedarit si ekstrakte `.hyper` |
 | [`interaktive/`](interaktive/) | 6 grafikë HTML nga Plotly, që hapen në shfletues edhe pa internet |
-| `PVDH_Pjesa_III_Vizualizimi.pptx` dhe `.pdf` | Prezantimi (22 slajde, nga to 3 në shtojcë). Dorëzohet në Google Classroom dhe nuk ruhet në repository |
 
-Grafikët interaktivë:
+### Grafikët interaktivë
+
+Shkarkoni skedarin HTML nga GitHub dhe hapeni në shfletues. Për të ndjekur shembullin e slajdit 13, hapni [03_treemap.html](interaktive/03_treemap.html) dhe klikoni mbi **Westminster**. Mediana për natë për të gjitha llojet e dhomave është 280 £. Brenda lagjes mund të krahasoni banesat e plota (314 £) me dhomat private (125,50 £).
 
 | Skedari | Çfarë mund të bëjë përdoruesi |
 |---|---|
@@ -31,19 +44,14 @@ Grafikët interaktivë:
 | [05_koordinata_paralele.html](interaktive/05_koordinata_paralele.html) | Filtron 3 000 listime duke tërhequr mbi boshtet |
 | [06_pca_3d.html](interaktive/06_pca_3d.html) | Rrotullon PCA në 3D dhe krahason rastet e shënuara në Pjesën II |
 
-GitHub i shfaq skedarët HTML si kod. Për t'i përdorur, shkarkojini ose hapini nga dosja lokale.
+## Si të rikrijohen grafikët
 
-## Si të ekzekutohet
+1. Ndiqni [udhëzimet e instalimit](../README.md#si-të-filloni) për të krijuar mjedisin Python dhe për të nisur JupyterLab.
+2. Hapni [08_vizualizimi.ipynb](08_vizualizimi.ipynb) dhe ekzekutoni të gjitha qelizat me **Run → Run All Cells**.
 
-1. Krijoni mjedisin dhe instaloni paketat e [`requirements.txt`](../requirements.txt), si te README kryesor.
-2. Sigurohuni që në `dataset/` janë `listings_outliers_handled.csv` (nga notebook-u 07) dhe `calendar.csv.gz`.
-3. Hapni `faza_3/08_vizualizimi.ipynb` dhe ekzekutoni të gjitha qelizat.
+Notebook-u mund të ekzekutohet pa shkarkuar të dhëna. Për të përdorur rezultatet e Pjesës II dhe kalendarin origjinal, vendosni `listings_outliers_handled.csv` nga notebook-u 07 dhe `calendar.csv.gz` në dosjen `dataset/`. Nëse mungon të paktën njëri skedar, notebook-u përdor tabelat e integruara.
 
-Nëse dy skedarët e hapit 2 mungojnë, notebook-u përdor tabelat e integruara në vetë skedarin dhe jep të njëjtat rezultate. Gjatë ekzekutimit krijohen:
-
-- `figures/`: 13 figura PNG,
-- `interaktive/`: 6 grafikët HTML,
-- `tabelat/`: `viz_listings.csv` dhe `viz_calendar.csv`, që përdor Tableau.
+Pas ekzekutimit, në dosjen `faza_3/` do të gjeni 13 figura PNG në `figures/`, 6 grafikë HTML në `interaktive/` dhe dy tabelat për Tableau në `tabelat/` (`viz_listings.csv` dhe `viz_calendar.csv`).
 
 Me paketën `tableauhyperapi` (`pip install tableauhyperapi`), notebook-u rikrijon edhe ekstraktet `.hyper`. Paketa nuk është në `requirements.txt`; pa të, qeliza vetëm njofton dhe notebook-u vazhdon.
 
